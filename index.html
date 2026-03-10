@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Hub Pro</title>
+    <style>
+        :root { --primary: #0095f6; --bg: #fafafa; --white: #ffffff; --red: #ed4956; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg); margin: 0; 
+            padding-top: 60px; 
+            padding-bottom: 80px; 
+            user-select: none; 
+        }
+        
+        /* HEADER */
+        .header { 
+            background: var(--white); padding: 15px; border-bottom: 1px solid #dbdbdb;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 50px; z-index: 1000;
+        }
+        .logo { font-weight: bold; font-size: 1.4rem; color: #262626; letter-spacing: -1px; }
+        .btn-post { background: #333; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* ADS STICKY */
+        .ads-sticky-top { position: fixed; top: 0; left: 0; width: 100%; height: 50px; background: #fff; z-index: 9999; border-bottom: 1px solid #ddd; text-align: center; }
+        .ads-sticky-bottom { position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background: #fff; z-index: 9999; border-top: 1px solid #ddd; text-align: center; }
+        .close-ads { position: absolute; right: 2px; top: -18px; background: #333; color: #fff; font-size: 9px; padding: 2px 5px; cursor: pointer; border-radius: 3px; }
+
+        /* VIDEO FEED */
+        .video-card { background: var(--white); max-width: 500px; margin: 0 auto 15px; border: 1px solid #dbdbdb; border-radius: 8px; overflow: hidden; position: relative; }
+        .post-info { display: flex; justify-content: space-between; align-items: center; padding: 12px; }
+        
+        /* MENU DROPDOWN HAPUS */
+        .menu-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #666; padding: 0 5px; }
+        .drop-menu { 
+            display: none; position: absolute; right: 10px; top: 40px; 
+            background: white; border: 1px solid #ddd; box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+            border-radius: 5px; z-index: 100; 
+        }
+        .drop-menu button { width: 100%; padding: 10px 20px; border: none; background: none; color: var(--red); cursor: pointer; font-weight: bold; }
+
+        .video-wrap { background: #000; position: relative; width: 100%; display: flex; align-items: center; }
+        video { width: 100%; display: block; max-height: 600px; cursor: pointer; }
+
+        .video-controls { padding: 10px 15px 5px; }
+        .btn-play-manual { 
+            background: var(--primary); color: white; border: none; 
+            padding: 10px; border-radius: 6px; font-weight: bold; 
+            cursor: pointer; width: 100%;
+        }
+
+        /* MODAL */
+        #modalAdmin { 
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); 
+            z-index: 10000; align-items: center; justify-content: center; 
+        }
+        .modal-content { background: white; padding: 25px; border-radius: 15px; width: 90%; max-width: 400px; }
+        .modal-content input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="ads-sticky-top">
+    <span class="close-ads" onclick="this.parentElement.style.display='none'">...</span>
+    <div style="line-height:50px; color:#ccc; font-size:12px;"><script>
+  atOptions = {
+    'key' : '85f7b232241847a47d1a06b3f2442fa3',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script src="https://venisonglum.com/85f7b232241847a47d1a06b3f2442fa3/invoke.js"></script></div>
+</div>
+
+<div class="header">
+    <div class="logo">VIDEO HUB</div>
+    <div id="liveVisitor" style="font-size:12px;color:#666;">Online: <span id="visitorCount">1.000</span></div>
+    <button id="adminBtn" class="btn-post" onclick="openPostModal()" style="display:none;">+ POST</button>
+</div>
+
+<div id="videoFeed"></div>
+
+<div class="ads-sticky-bottom">
+    <span class="close-ads" onclick="this.parentElement.style.display='none'">...</span>
+    <div style="line-height:60px; color:#ccc; font-size:12px;"><script>
+  atOptions = {
+    'key' : '336b48ac78e230b4feffe3b65fc8a070',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script src="https://venisonglum.com/336b48ac78e230b4feffe3b65fc8a070/invoke.js"></script></div>
+</div>
+
+<div id="modalAdmin">
+    <div class="modal-content">
+        <h3>Post New Video</h3>
+        <input type="text" id="vTitle" placeholder="Judul Video">
+        <input type="text" id="vUrl" placeholder="Link Direct .mp4">
+        <button onclick="publishPost()" style="width:100%; padding:12px; background:#2ecc71; border:none; color:white; border-radius:8px; font-weight:bold; cursor:pointer;">PUBLISH</button>
+        <button onclick="closeModal()" style="width:100%; background:none; border:none; color:gray; margin-top:10px; cursor:pointer;">Cancelled</button>
+    </div>
+</div>
+
+<script>
+  let secretTap = 0;
+
+document.querySelector(".logo").addEventListener("click", function(){
+
+secretTap++;
+
+if(secretTap >= 5){
+
+const pass = prompt("Admin Password");
+
+if(pass === ADMIN_PASS){
+document.getElementById("adminBtn").style.display = "block";
+alert("Admin Mode Aktif");
+}else{
+alert("Password salah");
+}
+
+secretTap = 0;
+
+}
+
+});
+    const DATABASE_URL = "https://play-93d5a-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const ADMIN_PASS = "Dik123";
+    const POPUNDER_URL = "https://venisonglum.com/gj27zdnjq?key=d489b634c061d494a1cd1dc168743343"; 
+    const JEDA_IKLAN = 30 * 60 * 1000;
+
+    // 1. PROTEKSI
+    document.onkeydown = function(e) {
+        if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 83)) return false;
+    };
+
+    // 2. POPUNDER
+    function triggerPopunder() {
+        const sekarang = Date.now();
+        const terakhir = localStorage.getItem('lastPop');
+        if (!terakhir || (sekarang - terakhir) > JEDA_IKLAN) {
+            const win = window.open(POPUNDER_URL, '_blank');
+            if (win) { localStorage.setItem('lastPop', sekarang); window.focus(); }
+        }
+    }
+
+    // 3. LOAD VIDEO & MENU HAPUS
+    async function fetchVideos() {
+        const feed = document.getElementById('videoFeed');
+        try {
+            const response = await fetch(`${DATABASE_URL}/posts.json`);
+            const data = await response.json();
+            feed.innerHTML = '';
+
+            if (data) {
+                Object.keys(data).reverse().forEach((key) => {
+                    const post = data[key];
+                    const card = document.createElement('div');
+                    card.className = 'video-card';
+                    card.innerHTML = `
+                        <div class="post-info">
+                            <strong>${post.title}</strong>
+                            <div style="position:relative">
+                                <button class="menu-btn" onclick="toggleDrop('${key}')">⋮</button>
+                                <div id="menu-${key}" class="drop-menu">
+                                    <button onclick="removePost('${key}')">Delete Post</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="video-wrap">
+                            <video id="vid-${key}" loop playsinline muted onclick="handleVideoAction('${key}')">
+                                <source src="${post.url}" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="video-controls">
+                            <button class="btn-play-manual" id="btn-${key}" onclick="handleVideoAction('${key}')">▶ PLAY VIDEO</button>
+                        </div>
+                    `;
+                    feed.appendChild(card);
+                });
+                initAutoplay();
+            }
+        } catch (err) { console.error("Gagal load"); }
+    }
+
+    // --- FUNGSI ADMIN HAPUS ---
+    function toggleDrop(id) {
+        const m = document.getElementById(`menu-${id}`);
+        m.style.display = m.style.display === 'block' ? 'none' : 'block';
+    }
+
+    async function removePost(id) {
+        const pass = prompt("Enter Admin Password to delete:");
+        if (pass === ADMIN_PASS) {
+            if(confirm("Yakin ingin menghapus postingan ini?")) {
+                await fetch(`${DATABASE_URL}/posts/${id}.json`, { method: 'DELETE' });
+                fetchVideos(); // Refresh feed
+            }
+        } else if (pass !== null) {
+            alert("Password Salah!");
+        }
+    }
+
+    function handleVideoAction(id) {
+        triggerPopunder(); 
+        togglePlay(id);    
+    }
+
+    function togglePlay(id) {
+        const v = document.getElementById(`vid-${id}`);
+        const btn = document.getElementById(`btn-${id}`);
+        if (v.paused) {
+            v.play(); v.muted = false;
+            btn.innerText = "⏸ PAUSE"; btn.style.background = "#666";
+        } else {
+            v.pause();
+            btn.innerText = "▶ PLAY VIDEO"; btn.style.background = "var(--primary)";
+        }
+    }
+
+    function initAutoplay() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) { entry.target.play().catch(()=>{}); } 
+                else { entry.target.pause(); }
+            });
+        }, { threshold: 0.7 });
+        document.querySelectorAll('video').forEach(vid => observer.observe(vid));
+    }
+
+    function openPostModal() {
+        if (prompt("Admin Password:") === ADMIN_PASS) document.getElementById('modalAdmin').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modalAdmin').style.display = 'none'; }
+    async function publishPost() {
+        const title = document.getElementById('vTitle').value;
+        const url = document.getElementById('vUrl').value;
+        if (title && url) {
+            await fetch(`${DATABASE_URL}/posts.json`, {
+                method: 'POST',
+                body: JSON.stringify({ title, url, time: Date.now() })
+            });
+            document.getElementById('vTitle').value = '';
+            document.getElementById('vUrl').value = '';
+            closeModal();
+            fetchVideos();
+        }
+    }
+
+    window.onload = fetchVideos;
+</script>
+  
+
+<script type="text/javascript">
+var _Hasync= _Hasync|| [];
+_Hasync.push(['Histats.start', '1,4626895,4,0,0,0,00010000']);
+_Hasync.push(['Histats.fasi', '1']);
+_Hasync.push(['Histats.track_hits', '']);
+_Hasync.push(['Histats.track_online','visitorCount']);
+(function() {
+var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+hs.src = ('https:' == document.location.protocol ? 'https://s10.histats.com/js15_as.js' : 'http://s10.histats.com/js15_as.js');
+(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+})();
+</script>
+
+</body>
+</html>
